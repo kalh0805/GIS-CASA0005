@@ -1,4 +1,19 @@
+# RStudio workspace and history
 .Rhistory
 .RData
 *.RData
 .Rproj.user/
+.RDataTmp
+.Ruserdata
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+# Windows temporary files
+Thumbs.db
+Desktop.ini
+*.tmp
+# Protect Practice Exam
+/GIS W6 practical session/
+/week03/*.tif
+/week03/data/*.tif
+/week03/data/gadm41_PRK.gpkg

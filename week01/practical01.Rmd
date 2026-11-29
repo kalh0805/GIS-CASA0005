@@ -10,6 +10,7 @@ output:
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_knit$set(root.dir = normalizePath(".."))
 ```
 
 ## 1. Load packages
@@ -20,17 +21,18 @@ library(dplyr)
 library(tidyr)
 library(tmap)
 library(readxl)
+library(here)
 ```
 
 ## 2. Import spatial and statistical data
 
 ```{r}
 london <- st_read(
-  "../statistical-gis-boundaries-london/ESRI/London_Borough_Excluding_MHW.shp"
+  here("week01", "data", "london_borough_boundaries.gpkg")
 )
 
 fly_tipping <- read_excel(
-  "../fly-tipping-borough.xlsx"
+  here("week01", "data", "fly-tipping-borough.xlsx")
 )
 ```
 
@@ -42,7 +44,7 @@ Convert the missing value symbol ":" to NA.
 fly_tipping_clean <- fly_tipping %>%
   mutate(
     total_action_taken = as.numeric(
-      na_if(total_action_taken, ":")
+      na_if(as.character(total_action_taken), ":")
     )
   )
 ```
@@ -111,7 +113,7 @@ final_map
 ```{r eval=FALSE}
 st_write(
   london_joined,
-  "London_Fly_Tipping.gpkg"
+  "week01/outputs/London_Fly_Tipping.gpkg"
 )
 ```
 

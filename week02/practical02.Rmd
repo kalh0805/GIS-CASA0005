@@ -1,0 +1,146 @@
+---
+title: "GIS Week 2 - Introduction to R"
+author: "Jihye"
+date: "2026-10-15"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## 1. Load packages
+
+```{r}
+library(tidyverse)
+library(sf)
+library(here)
+```
+
+## 2. Basic R calculations
+
+```{r}
+1 + 5
+10 * 10
+
+B <- 10
+C <- 20
+
+B + C
+B * C
+```
+
+## 3. Data types and vectors
+
+```{r}
+numbers <- c(10, 20, 30, 40)
+
+class(numbers)
+length(numbers)
+mean(numbers)
+
+class("London")
+class(TRUE)
+```
+
+## 4. Create a data frame
+
+```{r}
+Data1 <- 1:100
+Data2 <- 101:200
+
+df <- data.frame(
+  column1 = Data1,
+  column2 = Data2
+)
+
+head(df)
+summary(df)
+dim(df)
+```
+
+## 5. Import London ward data
+
+```{r}
+LondonData <- read_csv(
+  here("week02", "data", "LondonData.csv"),
+  locale = locale(encoding = "latin1"),
+  na = c("", "NA", "n/a", "#VALUE!"),
+  show_col_types = FALSE
+)
+
+dim(LondonData)
+class(LondonData)
+```
+
+## 6. Examine variable types
+
+```{r}
+Datatypelist <- tibble(
+  All_variables = names(LondonData),
+  Variable_class = sapply(
+    LondonData,
+    function(x) class(x)[1]
+  )
+)
+
+Datatypelist
+```
+
+## 7. Filter London boroughs
+
+```{r}
+LondonBoroughs <- LondonData %>%
+  filter(str_detect(`New code`, "^E09"))
+
+nrow(LondonBoroughs)
+
+LondonBoroughs %>%
+  select(1:3)
+```
+
+## 8. Check duplicate borough codes
+
+```{r}
+LondonBoroughs %>%
+  count(`New code`) %>%
+  filter(n > 1)
+```
+
+## 9. Female life expectancy
+
+```{r}
+female_col <- grep(
+  "^Female life expectancy",
+  names(LondonData),
+  value = TRUE
+)
+
+Femalelifeexp <- LondonData %>%
+  filter(.data[[female_col]] > 90)
+
+Femalelifeexp %>%
+  select(`Ward name`, all_of(female_col))
+
+nrow(Femalelifeexp)
+```
+
+## 10. Select relevant variables
+
+```{r}
+LondonBoroughs %>%
+  select(
+    `Ward name`,
+    contains("life expectancy")
+  )
+```
+
+## Reference
+
+CASA0005 Practical Handbook, Chapter 2:
+Introduction to R.
+
+https://andrewmaclachlan.github.io/CASA0005repo/introduction-to-r.html
+
+This notebook was reconstructed from saved
+practical data and the course handbook.
