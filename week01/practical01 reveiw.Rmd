@@ -1,0 +1,48 @@
+---
+title: "GIS Practical 1 review"
+author: "Jihye"
+date: "2026-11-30"
+output: html_document
+---
+#1.5.5 pakages in R
+```{r}
+library(sf)
+library(tmap)
+library(tmaptools)
+library(RSQLite)
+library(tidyverse)
+```
+
+#1.5.6 Why use a project and markdown
+```{r}
+library(tidyverse)
+
+mycsv <- read_csv("week01/data/fly-tipping-borough_edit.csv")
+```
+```{r}
+names(mycsv) <- gsub("-", "_", names(mycsv))
+names(mycsv)[1] <- "Row Labels"
+```
+```{r}
+names(mycsv)
+```
+```{r}
+library(sf)
+
+shape <- st_read("data/london_borough_boundaries.gpkg")
+```
+```{r}
+summary(shape)
+```
+```{r}
+plot(shape)
+```
+```{r}
+library(sf)
+shape %>% 
+  st_geometry() %>%
+  plot()
+```
+
+
+
