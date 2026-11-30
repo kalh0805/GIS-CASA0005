@@ -26,8 +26,11 @@ names(mycsv)[1] <- "Row Labels"
 ```{r}
 names(mycsv)
 ```
+# 1.5.7 Load data
+
 ```{r}
 library(sf)
+# my data is within a week1_data folder
 
 shape <- st_read("data/london_borough_boundaries.gpkg")
 ```
@@ -42,6 +45,31 @@ library(sf)
 shape %>% 
   st_geometry() %>%
   plot()
+```
+
+##1.5.8 Join data
+```{r}
+shape2 <- shape%>%
+  merge(.,
+        mycsv,
+        by.x="GSS_CODE", 
+        by.y="Row Labels")
+```
+```{r}
+shape%>%
+  head(., n=10)
+```
+
+```{r}
+library(tmap)
+```
+```{r}
+tmap_mode("plot")
+
+# change the fill to your column name if different
+shape2 %>%
+  qtm(.,fill = "2011_12")
+
 ```
 
 
