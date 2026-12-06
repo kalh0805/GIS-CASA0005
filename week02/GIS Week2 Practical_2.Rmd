@@ -15,3 +15,454 @@ knitr::opts_chunk$set(echo = TRUE)
 1 + 5
 10 * 10
 ```
+
+```{r}
+A <- 1
+B <- 2
+C <- A+B
+C
+ls()
+rm(A)
+```
+```{r}
+# create some datasets, first a vector of 1-100 and 101-200
+# c means combine
+
+Data1 <- c(1:100)
+Data2 <- c(101:200)
+
+#Plot the data
+plot(Data1, Data2, col="red")
+
+```
+```{r}
+#just for fun, create some more, this time some normally distributed
+
+#vectors of 100 numbers
+Data3 <- rnorm(100, mean = 53, sd=34)
+Data4 <- rnorm(100, mean = 64, sd=14)
+
+#plot
+plot(Data3, Data4, col="blue")
+```
+```{r}
+?plot
+```
+
+```{r}
+df <- data.frame(Data1,Data2)
+plot(df, col="green")
+
+```
+```{r}
+library(tidyverse)
+#show the first 10 and then last 10 rows of data in dr...
+
+df %>%
+  head()
+
+df %>%
+  tail()
+
+```
+
+```{r}
+df[1:10, 1]
+df[5:15,]
+df[c(2,3,6),2]
+df[,1]
+```
+
+```{r}
+library(dplyr)
+df <- df %>%
+  dplyr::rename(column1=Data1, column2=Data2)
+```
+
+```{r}
+df %>%
+  dplyr::select(column1)
+```
+```{r}
+df$column1
+```
+```{r}
+df["column1"]
+```
+
+# 2.5.1
+
+```{r}
+LondonDataOSK <- read.csv(
+  "C:/Users/kalh0/Urban spatial science git hub_Jihye Hong/GIS-CASA0005/week02/data/LondonData.csv",
+  header = TRUE,
+  sep = ",",
+  fileEncoding = "latin1",
+  check.names = FALSE
+)
+```
+
+```{r}
+LondonDataOSK<- read.csv("C:/Users/kalh0/Urban spatial science git hub_Jihye Hong/GIS-CASA0005/week02/data/LondonData.csv", 
+                         header = TRUE, sep = ",", encoding = "latin1")
+```
+
+```{r}
+library(readr)
+```
+
+```{r}
+#wang the data in straight from the web using read_csv, 
+#skipping over the 'n/a' entries as you go...
+LondonData <- read_csv("https://data.london.gov.uk/download/f33fb38c-cb37-48e3-8298-84c0d3cc5a6c/772d2d64-e8c6-46cb-86f9-e52b4c7851bc/ward-profiles-excel-version.csv",
+                       locale = locale(encoding = "latin1"),
+                       na = "n/a")
+```
+```{r}
+class(LondonData)
+```
+```{r}
+library(dplyr)
+library(tidyr)
+```
+
+```{r}
+Datatypelist <- LondonData %>% 
+  summarise_all(class) %>%
+  pivot_longer(everything(), 
+               names_to="All_variables", 
+               values_to="Variable_class")
+
+Datatypelist
+```
+
+```{r}
+LondonData <- read_csv("https://data.london.gov.uk/download/f33fb38c-cb37-48e3-8298-84c0d3cc5a6c/772d2d64-e8c6-46cb-86f9-e52b4c7851bc/ward-profiles-excel-version.csv", 
+                       locale = locale(encoding = "latin1"))
+```
+
+```{r}
+LondonData <- edit(LondonData)
+```
+
+```{r}
+LondonData%>%
+  colnames()%>%
+  # just look at the head, top5
+  head()
+```
+# 2.5.4 표 가공하기
+```{r}
+LondonBoroughs <-LondonData[626:658,]
+```
+
+```{r}
+LondonBoroughs<- LondonData%>%
+  dplyr::slice(626:658)
+```
+
+#filtering by filter function
+```{r}
+Femalelifeexp<- LondonData %>%
+  filter(`Female life expectancy -2009-13`>90)
+```
+
+```{r}
+library(stringr)
+
+LondonBoroughs<-LondonData %>%
+  filter(str_detect(`New code`, "^E09"))
+```
+
+```{r}
+LondonBoroughs$`Ward name`
+```
+
+```{r}
+LondonBoroughs %>%
+  dplyr::select(`Ward name`) %>%
+  print()
+```
+
+```{r}
+LondonBoroughs<-LondonBoroughs %>%
+  distinct()
+```
+
+```{r}
+#select columns 1,19,20 and 21
+LondonBoroughs_manualcols<-LondonBoroughs[,c(1,19,20,21)]
+```
+
+```{r}
+#select columns 1,19,20 and 21
+LondonBoroughs_dplyrcols<-LondonBoroughs %>%
+  dplyr::select(c(1,19,20,21))
+```
+
+```{r}
+LondonBoroughs_contains<- LondonBoroughs %>%
+  dplyr::select(contains("expectancy"),
+contains("obese-2011/12 to 2013/14"), 
+contains("Ward name"))
+```
+
+# 2.5.4.3 열이름 변경
+
+```{r}
+install.packages("janitor")
+```
+
+```{r}
+library(janitor)
+LondonBoroughs <- LondonBoroughs %>%
+  dplyr::rename(Borough=`Ward name`)%>%
+  clean_names()
+```
+
+# 2.5.4.4
+```{r}
+library(dplyr)
+Life_expectancy <- LondonBoroughs %>% 
+  #new column with average of male and female life expectancy
+  mutate(averagelifeexpectancy= (female_life_expectancy_2009_13 +
+                                    male_life_expectancy_2009_13)/2)%>%
+  #new column with normalised life expectancy
+  mutate(normalisedlifeepectancy= averagelifeexpectancy /
+           mean(averagelifeexpectancy))%>%
+  
+  #select only columns we want
+  dplyr::select(new_code,
+         borough,
+         averagelifeexpectancy, 
+         normalisedlifeepectancy)%>%
+  
+  #arrange in descending order
+  #ascending is the default and would be
+  
+  #arrange(normalisedlifeepectancy)
+  arrange(desc(normalisedlifeepectancy))
+```
+
+```{r}
+# top of data
+slice_head(Life_expectancy, n=5)
+```
+```{r}
+# bottom of data
+slice_tail(Life_expectancy,n=5)
+```
+
+# 2.5.4.5 Levelling up with dplyr
+
+```{r}
+Life_expectancy2 <- Life_expectancy %>%
+  mutate(UKcompare = case_when(averagelifeexpectancy>81.16 ~ "above UK average",
+                               TRUE ~ "below UK average"))
+Life_expectancy2
+```
+
+```{r}
+Life_expectancy2_group <- Life_expectancy2 %>%
+  mutate(UKdiff = averagelifeexpectancy-81.16) %>%
+  group_by(UKcompare)%>%
+  summarise(range=max(UKdiff)-min(UKdiff), count=n(), Average=mean(UKdiff))
+
+Life_expectancy2_group
+```
+
+```{r}
+library(stringr)
+Life_expectancy3 <- Life_expectancy %>%
+  mutate(UKdiff = averagelifeexpectancy-81.16)%>%
+  mutate(across(where(is.numeric), round, 3))%>%
+  mutate(across(UKdiff, round, 0))%>%
+  mutate(UKcompare = case_when(averagelifeexpectancy >= 81 ~ 
+                                 str_c("equal or above UK average by",
+                                       UKdiff, 
+                                       "years", 
+                                       sep=" "), 
+                               TRUE ~ str_c("below UK average by",
+                                            UKdiff,
+                                            "years",
+                                            sep=" ")))%>%
+  group_by(UKcompare)%>%
+  summarise(count=n())
+```
+```{r}
+Life_expectancy3
+```
+
+```{r}
+Life_expectancy3
+```
+```{r}
+Life_expectancy4 <- Life_expectancy %>%
+  mutate(UKdiff = averagelifeexpectancy-81.16)%>%
+  mutate(across(is.numeric, round, 3))%>%
+  mutate(across(UKdiff, round, 0))
+```
+
+# 2.5.5 Plot
+
+```{r}
+plot(LondonBoroughs$male_life_expectancy_2009_13,
+     LondonBoroughs$percent_children_in_reception_year_who_are_obese_2011_12_to_2013_14)
+```
+# R에서의 공간데이터
+```{r}
+install.packages(c("tmaptools", "sf"))
+```
+```{r}
+#Load Packages (ignore any error messages about being built under a 
+#different R version):
+library(tmap)
+library(tmaptools)
+library(sf)
+```
+
+# 2.5.6.2
+```{r}
+# this will take a few minutes
+# geojson in local folder
+# EW <- st_read("C:\Users\kalh0\Urban spatial science git hub_Jihye Hong\GIS-CASA0005\week02\data\LAD_Dec_2015_FCB_GB.shp")
+
+# shapefile in local folder
+EW <- sf::st_read("data/LAD_Dec_2015_FCB_GB.shp")
+```
+```{r}
+LondonMap<- EW %>%
+  filter(str_detect(lad15cd, "^E09"))
+
+#plot it using the qtm function
+qtm(LondonMap)
+```
+# 2.5.6.3 속성데이터 (지도경계에 통계표 붙이기)
+```{r}
+LondonData <- clean_names(LondonData)
+
+#EW is the data we read in straight from the web
+BoroughDataMap <- EW %>%
+  clean_names()%>%
+  # the . here just means use the data already loaded
+  filter(str_detect(lad15cd, "^E09"))%>%
+  merge(.,
+        LondonData, 
+        by.x="lad15cd", 
+        by.y="new_code",
+        no.dups = TRUE)%>%
+  distinct(.,lad15cd,
+           .keep_all = TRUE)
+```
+
+```{r}
+BoroughDataMap2 <- EW %>% 
+  clean_names() %>%
+  filter(str_detect(lad15cd, "^E09"))%>%
+  left_join(., 
+            LondonData,
+            by = c("lad15cd" = "new_code"))
+```
+
+#2.5.7 단순 mapping
+```{r}
+library(tmap)
+library(tmaptools)
+tmap_mode("plot")
+qtm(BoroughDataMap, 
+    fill = "rate_of_job_seekers_allowance_jsa_claimants_2015")
+```
+
+```{r}
+library(dplyr)          # %>% 사용
+library(sf)             # st_bbox() 사용
+library(OpenStreetMap)  # 배경지도 읽기에 필요한 패키지
+
+tmaplondon <- BoroughDataMap %>%
+  # st_bbox gives the bounding x and y coordinates 
+  st_bbox(.) %>% 
+  #note type="osm" gives error atm - issue raised on github: https://github.com/r-tmap/tmaptools/issues/41
+  tmaptools::read_osm(., type = "esri", zoom = NULL)
+```
+
+```{r}
+library(tmap)
+tmap_mode("plot")
+```
+
+```{r}
+tmap_mode("plot")
+
+tm_shape(tmaplondon)+
+  # add basemap as Red Green Blue raster
+  tm_rgb()+
+  # add sf data
+  tm_shape(BoroughDataMap) + 
+  # add polygon layer
+  tm_polygons(fill="rate_of_job_seekers_allowance_jsa_claimants_2015",
+              fill.scale= tm_scale_intervals(values="brewer.bu_pu",
+                                              style="jenks"),
+                                              fill_alpha=0.5,
+              fill.legend = tm_legend(title = "rate of claimants 2015", 
+                                      size = 0.8))+
+  tm_compass(type = "arrow", position = c("left", "bottom")) + 
+  tm_scalebar(position = c("left", "bottom"))+
+  tm_title("Job seekers' Allowance Claimants", 
+            size = 2,
+            position = c("center", "top"))
+```
+```{r}
+BoroughDataMap84 <- BoroughDataMap %>%
+  # we will explore st_transform in future weeks, here it's needed for the basemap
+  st_transform(.,4326)
+
+tmap_mode("view")
+```
+
+```{r}
+tm_shape(BoroughDataMap84) + 
+  # add polygon layer
+  tm_polygons(fill="rate_of_job_seekers_allowance_jsa_claimants_2015",
+              fill.scale= tm_scale_intervals(values="brewer.bu_pu",
+                                              style="jenks"),
+                                              fill_alpha=0.5,
+              fill.legend = tm_legend(title = "Job seekers' Allowance Claimants", 
+                                      size = 0.8))+
+  tm_basemap(server = "OpenStreetMap") +
+  tm_compass(type = "arrow", position = c("left", "bottom")) + 
+  tm_scalebar(position = c("left", "bottom"))+
+  tm_title("Job seekers' Allowance Claimants", 
+            size = 2,
+            position = c("center", "top"))
+```
+
+```{r}
+Life_expectancy4map <- EW %>%
+    inner_join(., 
+            Life_expectancy4,
+            by = c("lad15cd" = "new_code"))%>%
+    distinct(.,lad15cd, 
+           .keep_all = TRUE)
+```
+
+```{r}
+tmap_mode("plot")
+
+tm_shape(tmaplondon)+
+  # add basemap as Red Green Blue raster
+  tm_rgb()+
+  # add sf data
+  tm_shape(Life_expectancy4map) + 
+  # add polygon layer
+  tm_polygons(fill="UKdiff",
+              fill.scale= tm_scale_intervals(values="brewer.bu_pu",
+                                              style="jenks"),
+                                              fill_alpha=0.5,
+              fill.legend = tm_legend(title = "Number of years", 
+                                      size = 0.8))+
+  tm_compass(type = "arrow", position = c("left", "bottom")) + 
+  tm_scalebar(position = c("left", "bottom"))+
+  tm_title("Difference in life expectancy", 
+            size = 2,
+            position = c("center", "top"))
+```

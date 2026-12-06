@@ -17,15 +17,17 @@ library(tidyverse)
 ```{r}
 library(tidyverse)
 
-mycsv <- read_csv("week01/data/fly-tipping-borough_edit.csv")
-```
-```{r}
+mycsv <- read_csv("data/fly-tipping-borough_edit.csv",
+skip=1
+)
 names(mycsv) <- gsub("-", "_", names(mycsv))
 names(mycsv)[1] <- "Row Labels"
-```
-```{r}
+
 names(mycsv)
+dim(mycsv)
+head(mycsv)
 ```
+
 # 1.5.7 Load data
 
 ```{r}
@@ -42,12 +44,10 @@ plot(shape)
 ```
 ```{r}
 library(sf)
-shape %>% 
+shape %>%
   st_geometry() %>%
   plot()
 ```
-
-##1.5.8 Join data
 ```{r}
 shape2 <- shape%>%
   merge(.,
@@ -62,15 +62,53 @@ shape%>%
 
 ```{r}
 library(tmap)
+
 ```
+
 ```{r}
 tmap_mode("plot")
 
 # change the fill to your column name if different
+
 shape2 %>%
   qtm(.,fill = "2011_12")
-
 ```
+# 1.5.9 
+
+```{r}
+shape %>% 
+  st_write(.,
+    "outputs/flytipping.gpkg",
+    layer = "london_boroughs_fly_tipping",
+    delete_dsn = TRUE
+  )
+```
+```{r}
+library(readr)
+library(RSQLite)
+
+con <- dbConnect(
+  RSQLite::SQLite(),
+  dbname = "outputs/flytipping.gpkg"
+)
+```
+
+```{r}
+con %>%
+  dbListTables()
+```
+```{r}
+con %>%
+  dbWriteTable(.,
+    "original_csv",
+    mycsv,
+    overwrite = TRUE
+  )
+con %>%
+  dbDisconnect()
+```
+
+
 
 
 
